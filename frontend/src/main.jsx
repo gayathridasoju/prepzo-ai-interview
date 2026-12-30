@@ -5,11 +5,29 @@ import './style.css'
 const TOTAL = 5
 const LANG = { English: 'en-IN', Hindi: 'hi-IN', Telugu: 'te-IN' }
 
+const API_BASE = 'https://prepzo-ai-interview.onrender.com'
+
 async function api(path, body) {
   const isFile = body instanceof FormData
-  const res = await fetch('/api/' + path, { method: 'POST', body: isFile ? body : JSON.stringify(body), headers: isFile ? {} : { 'Content-Type': 'application/json' } })
+
+  const res = await fetch(`${API_BASE}/api/${path}`, {
+    method: 'POST',
+    body: isFile ? body : JSON.stringify(body),
+    headers: isFile
+      ? {}
+      : { 'Content-Type': 'application/json' }
+  })
+
   const data = await res.json().catch(() => ({}))
-  if (!res.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Request failed. Is the backend running?')
+
+  if (!res.ok) {
+    throw new Error(
+      typeof data.detail === 'string'
+        ? data.detail
+        : 'Request failed. Please try again.'
+    )
+  }
+
   return data.text
 }
 

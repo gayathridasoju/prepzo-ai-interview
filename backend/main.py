@@ -1,12 +1,21 @@
 import io, os
 from dotenv import load_dotenv
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 from google import genai
 from pydantic import BaseModel, Field
 from pypdf import PdfReader
 
 load_dotenv()
 app = FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_origin_regex=r"https://.*\.vercel\.app",
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
 
 class Turn(BaseModel):
@@ -19,7 +28,7 @@ class Interview(BaseModel):
     role: str = Field("", max_length=100)
     language: str = "English"
     resume: str = Field("", max_length=12000)
-    history: list[Turn] = Field([], max_length=5)
+    history: list[Turn] = Field(default_factory=list, max_length=5)
 
 def ask(s: Interview, task: str) -> str:
     key = os.getenv("GEMINI_API_KEY")
